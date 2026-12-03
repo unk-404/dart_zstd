@@ -27,7 +27,7 @@ A from-scratch, **pure Dart** implementation of the
 - Streaming encoder with `Converter` / `startChunkedConversion`, plus a
   one-shot fast path.
 
-> **Status: v0.2.0.** The new v2 one-shot engine is the default on the Dart
+> The v2 one-shot engine is the default on the Dart
 > VM/AOT: AOT `decompressInto` is roughly 1.4-1.6x the v0.1.2 decoder
 > (allocating `decompress` ~1.2-1.4x) and one-shot encode roughly 1.1x; measured throughput is about 37-40% of native zstd (decode) and
 > 20% (L3 encode). The 80%-of-native pure-Dart research target was not reached:

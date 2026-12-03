@@ -1,5 +1,6 @@
-## 3.0.0-dev.1
+## 3.0.0
 
+- **Breaking:** The default import exposes the v3 byte codec API. Existing v0.2 callers can migrate by importing `package:zstd_neo/compat.dart`.
 - ZstdCodec sessions reuse their encoder and decoder across independent frames. Exact output and total decode limits apply to declared-size and streaming fallback frames, including concatenation.
 
 ## 0.2.0
