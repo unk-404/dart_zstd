@@ -71,6 +71,9 @@ final class ZstdCodec extends Codec<List<int>, List<int>>
   /// Both directions support Dart chunked conversion.
   Codec<List<int>, List<int>> asDartCodec() => this;
 
+  Converter<List<int>, List<int>> get streamEncoder => encoder;
+  Converter<List<int>, List<int>> get streamDecoder => decoder;
+
   /// Compresses [input] without an intermediate `List<int>` copy.
   Uint8List compress(Uint8List input) => encoder.compress(input);
 

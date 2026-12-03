@@ -1,5 +1,23 @@
 # zstd_neo
 
+## v3 byte API
+ZstdCodec sessions reuse their encoder and decoder across independent frames. Exact output and total decode limits apply to declared-size and streaming fallback frames, including concatenation.
+
+Each codec exposes `encode`, `decode`, `encodeInto` and `decodeInto`. Into operations accept the input first and return the written byte count. Use `openSession()` for a sequence of independent blocks or frames and close it when done. A decoder checks `expectedLength` for exact equality and enforces `maxOutputLength` across the entire input.
+
+```dart
+import 'dart:typed_data';
+import 'package:zstd_neo/zstd_neo.dart';
+
+Uint8List roundTrip(Uint8List input) {
+  const codec = ZstdCodec();
+  final compressed = codec.encode(input);
+  return codec.decode(compressed, expectedLength: input.length);
+}
+```
+
+The v0.2 APIs used in the examples below are available from `package:zstd_neo/compat.dart`.
+
 A from-scratch, **pure Dart** implementation of the
 [Zstandard](https://facebook.github.io/zstd/) compression format.
 
@@ -23,7 +41,7 @@ A from-scratch, **pure Dart** implementation of the
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:zstd_neo/zstd_neo.dart';
+import 'package:zstd_neo/compat.dart';
 
 void main() {
   final input = utf8.encode('hello hello hello hello');
@@ -53,7 +71,7 @@ void main() {
 ```dart
 import 'dart:convert';
 
-import 'package:zstd_neo/zstd_neo.dart';
+import 'package:zstd_neo/compat.dart';
 
 void main() {
   final output = <int>[];
@@ -177,10 +195,3 @@ pure Dart.
 
 MIT — see [LICENSE](LICENSE). Test vectors derived from the reference zstd
 project and the Silesia corpus are covered by [NOTICE](NOTICE).
-
-
-## v3 byte API
-
-ZstdCodec sessions reuse their encoder and decoder across independent frames. Exact output and total decode limits apply to declared-size and streaming fallback frames, including concatenation.
-
-Each codec exposes `encode`, `decode`, `encodeInto` and `decodeInto`. Into operations accept the input first and return the written byte count. Use `openSession()` for a sequence of independent blocks or frames and close it when done. A decoder checks `expectedLength` for exact equality and enforces `maxOutputLength` across the entire input.

@@ -14,7 +14,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:zstd_neo/zstd_neo.dart';
+import 'package:zstd_neo/compat.dart';
 
 /// Sizes exercised by the differential campaign, from 0 B to 4 MiB.
 const List<int> fuzzSizes = <int>[

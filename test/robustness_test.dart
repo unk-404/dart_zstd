@@ -10,7 +10,7 @@ import 'package:zstd_neo/src/decompress/block.dart';
 import 'package:zstd_neo/src/decompress/dictionary.dart';
 import 'package:zstd_neo/src/decompress/frame.dart';
 import 'package:zstd_neo/src/decompress/window.dart';
-import 'package:zstd_neo/zstd_neo.dart';
+import 'package:zstd_neo/compat.dart';
 
 import 'fixtures/fixtures.g.dart';
 

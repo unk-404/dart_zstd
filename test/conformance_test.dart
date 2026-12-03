@@ -15,7 +15,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:test/test.dart';
-import 'package:zstd_neo/zstd_neo.dart';
+import 'package:zstd_neo/compat.dart';
 
 const String _corpusDir = 'test/conformance';
 const int _windowLimit = 1 << 30;

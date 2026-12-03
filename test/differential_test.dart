@@ -26,7 +26,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:test/test.dart';
-import 'package:zstd_neo/zstd_neo.dart';
+import 'package:zstd_neo/compat.dart';
 
 import '../tool/fuzz/fuzz_harness.dart';
 

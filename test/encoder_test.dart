@@ -3,7 +3,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:test/test.dart';
-import 'package:zstd_neo/zstd_neo.dart';
+import 'package:zstd_neo/compat.dart';
 
 /// Little-endian zstd frame magic (`0xFD2FB528`).
 const List<int> _magic = <int>[0x28, 0xB5, 0x2F, 0xFD];

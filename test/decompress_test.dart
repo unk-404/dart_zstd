@@ -4,7 +4,7 @@ import 'dart:typed_data';
 
 import 'package:test/test.dart';
 import 'package:zstd_neo/src/common/xxh64.dart';
-import 'package:zstd_neo/zstd_neo.dart';
+import 'package:zstd_neo/compat.dart';
 
 import 'fixtures/fixtures.g.dart';
 

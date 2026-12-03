@@ -5,7 +5,7 @@ import 'dart:typed_data';
 import 'package:test/test.dart';
 import 'package:zstd_neo/src/compress/encoder.dart' as v1;
 import 'package:zstd_neo/src/v2/compress/encoder.dart';
-import 'package:zstd_neo/zstd_neo.dart';
+import 'package:zstd_neo/compat.dart';
 
 Uint8List _wordyText(int size, {int seed = 12345}) {
   final random = Random(seed);

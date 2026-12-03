@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:test/test.dart';
 import 'package:zstd_neo/src/compress/huffman.dart';
-import 'package:zstd_neo/zstd_neo.dart';
+import 'package:zstd_neo/compat.dart';
 
 /// Entropy-coding coverage for the v0.1.1 encoder.
 ///
