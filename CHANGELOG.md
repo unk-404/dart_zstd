@@ -1,3 +1,7 @@
+## 3.0.0-dev.1
+
+- ZstdCodec sessions reuse their encoder and decoder across independent frames. Exact output and total decode limits apply to declared-size and streaming fallback frames, including concatenation.
+
 ## 0.2.0
 
 ### v2 engine

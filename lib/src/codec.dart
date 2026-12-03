@@ -11,6 +11,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:blit/blit.dart';
+import 'package:blit/convert.dart';
 
 import 'common/constants.dart';
 import 'compress/encoder.dart';
@@ -21,7 +22,9 @@ import 'decompress/decoder.dart';
 /// The encoder supports levels 1..19. The decoder verifies checksums by
 /// default, supports formatted and raw-content dictionaries, and can enforce
 /// a maximum window and output size.
-final class ZstdCodec extends Codec<List<int>, List<int>> {
+final class ZstdCodec extends Codec<List<int>, List<int>>
+    with _ZstdOperations
+    implements ByteCodec {
   const ZstdCodec({
     this.level = 3,
     this.checksum = false,
@@ -62,6 +65,12 @@ final class ZstdCodec extends Codec<List<int>, List<int>> {
     maxOutputSize: maxOutputSize,
   );
 
+  @override
+  ByteCodecSession openSession() => _ZstdSession(encoder, decoder);
+
+  /// Both directions support Dart chunked conversion.
+  Codec<List<int>, List<int>> asDartCodec() => this;
+
   /// Compresses [input] without an intermediate `List<int>` copy.
   Uint8List compress(Uint8List input) => encoder.compress(input);
 
@@ -74,4 +83,58 @@ final class ZstdCodec extends Codec<List<int>, List<int>> {
 
   Bytes decompressBytes(Bytes input) =>
       Bytes.fromUint8List(decompress(input.asUint8List()));
+}
+
+mixin _ZstdOperations implements ByteCodecOperations {
+  ZstdEncoder get encoder;
+  ZstdDecoder get decoder;
+
+  @override
+  Uint8List encode(List<int> input) =>
+      encoder.compress(input is Uint8List ? input : Uint8List.fromList(input));
+
+  @override
+  Uint8List decode(
+    List<int> input, {
+    int? expectedLength,
+    int? maxOutputLength,
+  }) {
+    final limit = decodeLimit(expectedLength, maxOutputLength);
+    final bytes = input is Uint8List ? input : Uint8List.fromList(input);
+    final result = decoder.decompress(bytes, outputLimit: limit);
+    checkDecodedLength(result.length, expectedLength);
+    return result;
+  }
+
+  @override
+  int encodeInto(Uint8List input, Uint8List output) =>
+      copyCodecOutput(encode(input), output);
+
+  @override
+  int decodeInto(Uint8List input, Uint8List output, {int? expectedLength}) {
+    final limit = decodeLimit(expectedLength, output.length);
+    if (input.buffer == output.buffer) input = Uint8List.fromList(input);
+    return checkDecodedLength(
+      decoder.decompressInto(input, output, outputLimit: limit),
+      expectedLength,
+    );
+  }
+}
+
+/// Each operation starts an independent frame while reusing decode scratch.
+final class _ZstdSession with _ZstdOperations implements ByteCodecSession {
+  _ZstdSession(this._encoder, this._decoder);
+  ZstdEncoder? _encoder;
+  ZstdDecoder? _decoder;
+  @override
+  ZstdEncoder get encoder =>
+      _encoder ?? (throw StateError('Zstd session is closed'));
+  @override
+  ZstdDecoder get decoder =>
+      _decoder ?? (throw StateError('Zstd session is closed'));
+  @override
+  void close() {
+    _encoder = null;
+    _decoder = null;
+  }
 }

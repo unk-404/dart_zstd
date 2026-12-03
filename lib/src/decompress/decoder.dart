@@ -62,10 +62,11 @@ final class ZstdDecoder extends Converter<List<int>, List<int>> {
   /// its content size, which is the common case for files produced by
   /// `zstd`/libzstd. Unknown-content-size and malformed inputs fall back to the
   /// streaming engine, including its normal error reporting.
-  Uint8List decompress(Uint8List input) {
+  Uint8List decompress(Uint8List input, {int? outputLimit}) {
     _checkConfiguration();
+    final limit = _effectiveLimit(outputLimit);
     if (kUseFastDecoder) {
-      final total = fastOutputSize(input, maxWindowSize, maxOutputSize);
+      final total = fastOutputSize(input, maxWindowSize, limit);
       if (total != null) {
         final fast = _fastDecoderFor(this);
         final buffer = Uint8List(total + zstdBlockSizeMax);
@@ -89,7 +90,7 @@ final class ZstdDecoder extends Converter<List<int>, List<int>> {
       }
     }
     try {
-      return _decompressAll(input);
+      return _decompressAll(input, limit);
     } on ZstdException {
       rethrow;
     } catch (error) {
@@ -111,6 +112,7 @@ final class ZstdDecoder extends Converter<List<int>, List<int>> {
     Uint8List input,
     Uint8List output, {
     int outputOffset = 0,
+    int? outputLimit,
   }) {
     _checkConfiguration();
     if (outputOffset < 0 || outputOffset > output.length) {
@@ -120,8 +122,13 @@ final class ZstdDecoder extends Converter<List<int>, List<int>> {
         'must be within the output buffer',
       );
     }
+    final capacity = output.length - outputOffset;
+    final requested = _effectiveLimit(outputLimit);
+    final limit = requested == null || capacity < requested
+        ? capacity
+        : requested;
     if (kUseFastDecoder) {
-      final total = fastOutputSize(input, maxWindowSize, maxOutputSize);
+      final total = fastOutputSize(input, maxWindowSize, limit);
       if (total != null &&
           total <= output.length - outputOffset - zstdBlockSizeMax) {
         final fast = _fastDecoderFor(this);
@@ -148,7 +155,7 @@ final class ZstdDecoder extends Converter<List<int>, List<int>> {
         }
       }
     }
-    final decoded = _decompressAll(input);
+    final decoded = _decompressAll(input, limit);
     if (decoded.length > output.length - outputOffset) {
       throw ZstdException(
         ZstdErrorCode.outputTooLarge,
@@ -195,7 +202,7 @@ final class ZstdDecoder extends Converter<List<int>, List<int>> {
         }
       }
     }
-    final decoded = _decompressAll(input);
+    final decoded = _decompressAll(input, maxOutputSize);
     final allocation = UnsafeBytes.alloc(decoded.isEmpty ? 1 : decoded.length);
     if (decoded.isNotEmpty) {
       allocation.view(decoded.length).setAll(0, decoded);
@@ -241,7 +248,15 @@ final class ZstdDecoder extends Converter<List<int>, List<int>> {
     return ParsedDictionary.parse(bytes);
   }
 
-  Uint8List _decompressAll(Uint8List input) {
+  int? _effectiveLimit(int? requested) {
+    if (requested != null && requested < 0) throw RangeError.value(requested);
+    final configured = maxOutputSize;
+    return configured == null || (requested != null && requested < configured)
+        ? requested
+        : configured;
+  }
+
+  Uint8List _decompressAll(Uint8List input, int? limit) {
     if (input.isEmpty) {
       throw const ZstdException(
         ZstdErrorCode.truncatedInput,
@@ -262,9 +277,7 @@ final class ZstdDecoder extends Converter<List<int>, List<int>> {
       }
       final magic = readLe32(input, position);
       if (magic == zstdFrameMagic) {
-        final remaining = maxOutputSize == null
-            ? null
-            : maxOutputSize! - producedTotal;
+        final remaining = limit == null ? null : limit - producedTotal;
         final frame = _decodeFrame(
           input,
           position + 4,

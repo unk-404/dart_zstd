@@ -178,3 +178,9 @@ pure Dart.
 MIT — see [LICENSE](LICENSE). Test vectors derived from the reference zstd
 project and the Silesia corpus are covered by [NOTICE](NOTICE).
 
+
+## v3 byte API
+
+ZstdCodec sessions reuse their encoder and decoder across independent frames. Exact output and total decode limits apply to declared-size and streaming fallback frames, including concatenation.
+
+Each codec exposes `encode`, `decode`, `encodeInto` and `decodeInto`. Into operations accept the input first and return the written byte count. Use `openSession()` for a sequence of independent blocks or frames and close it when done. A decoder checks `expectedLength` for exact equality and enforces `maxOutputLength` across the entire input.
